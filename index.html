@@ -3,7 +3,7 @@
 <title>Bắc Trung Bộ 3D · Địa lí 9</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Mô hình 3D tương tác: tự nhiên vùng Bắc Trung Bộ phân hoá từ tây sang đông. Địa lí 9, Bài 14, mục 2.">
-<link rel="stylesheet" href="kieu.css?v=4"></head><body>
+<link rel="stylesheet" href="kieu.css?v=10"></head><body>
 <div id="app">
 <section id="canh" aria-label="Mô hình 3D vùng Bắc Trung Bộ">
   <header><h1>Bắc Trung Bộ từ núi ra biển</h1><p>Địa lí 9 · Bài 14 · Mục 2. Điều kiện tự nhiên và tài nguyên thiên nhiên</p><p id="gv">Giáo viên: Đặng Thị Thanh Tâm · THCS Nguyễn Hồng Ánh</p></header>
@@ -26,12 +26,12 @@
   <div id="noi">
     <div id="kham"></div>
     <div id="lop" hidden>
-      <h2>Màu bề mặt</h2><div class="doan" id="mau"></div><div id="chugiai"></div>
+      <div data-q="m2.mau"><h2>Màu bề mặt</h2><div class="doan" id="mau"></div><div id="chugiai"></div></div>
       <h2>Bật, tắt lớp thông tin</h2><div id="cong"></div><p class="hang"><button class="phu" id="bathet">Bật hết</button><button class="phu" id="tathet">Tắt hết</button></p>
       <h2>Phóng đại độ cao</h2><label class="keo"><input type="range" id="cao" min="4" max="26" value="14"><output id="caoo">14 lần</output></label>
       <p class="nho">Núi được phóng cao để dễ quan sát. Tỉ lệ thật thì núi gần như phẳng trên mô hình.</p>
     </div>
-    <div id="cat" hidden>
+    <div id="cat" hidden><div data-q="m2.cat">
       <h2>Lát cắt từ tây sang đông</h2>
       <p>Kéo thanh trượt để cắt mô hình theo một vĩ tuyến và nhìn vào bên trong.</p>
       <label class="keo"><input type="range" id="vi" min="16.08" max="20.5" step="0.02" value="18.95"><output id="vio"></output></label>
@@ -39,10 +39,10 @@
       <svg id="bieu" role="img" aria-label="Biểu đồ lát cắt địa hình"></svg>
       <div id="catchu"></div>
       <button class="chinh" id="tour">Bay từ tây sang đông</button>
-    </div>
+    </div></div>
     <div id="bai" hidden></div><div id="nop" hidden></div>
   </div>
   <footer>Giáo viên thực hiện: <b>Đặng Thị Thanh Tâm</b><br>Trường THCS Nguyễn Hồng Ánh, phường Hoà Xuân, Đà Nẵng<br><span>Nội dung theo SGK Lịch sử và Địa lí 9, Kết nối tri thức với cuộc sống. Đường bờ biển, ranh giới: Natural Earth. Độ cao và vị trí được khái quát theo Hình 14.1, dùng cho dạy học.</span></footer>
 </aside></div>
-<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="dia-hinh.js"></script><script src="vung.js"></script><script src="cau-hinh.js?v=5"></script><script src="chung.js?v=4"></script><script src="du-lieu.js"></script><script src="app.js?v=4"></script>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="dia-hinh.js"></script><script src="vung.js"></script><script src="cau-hinh.js?v=10"></script><script src="chung.js?v=10"></script><script src="quyen.js?v=10"></script><script src="du-lieu.js?v=10"></script><script src="app.js?v=10"></script>
 </body></html>

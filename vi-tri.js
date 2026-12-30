@@ -69,19 +69,21 @@ $('to').onclick=()=>phong(1.45);$('nho').onclick=()=>phong(1/1.45);$('lai').oncl
 /* ---------- thông tin ---------- */
 function the(t,m,n=''){const e=$('the');e.hidden=false;e.innerHTML='<button class="x" aria-label="Đóng">×</button><h3></h3><p></p><span class="nguon"></span>';e.children[1].textContent=t;e.children[2].textContent=m;e.children[3].textContent=n;e.children[0].onclick=dong}
 function dong(){$('the').hidden=true;G.querySelectorAll('.noi').forEach(e=>e.classList.remove('noi'))}
-function xemvung(v){dong();const e=G.querySelector(`path[data-v="${v}"]`);if(TINH[v]){the(TINH[v][0],TINH[v][4],'Thuộc vùng Bắc Trung Bộ');e.classList.add('noi')}else if(GIAP[v]){the(GIAP[v][0],GIAP[v][5],GIAP[v][4]+' của Bắc Trung Bộ');e?.classList.add('noi')}else if(KHAC[v]){the(KHAC[v][0],KHAC[v][2],'Không tiếp giáp Bắc Trung Bộ');e?.classList.add('noi')}}
-function xemdiem(d){const l=d.replace(/\d+/,''),i=+d.match(/\d+/)[0];dong();if(l==='ck')the('Cửa khẩu '+CK[i][0],CK[i][4],'Thuộc '+TINH[CK[i][3]][0]);else if(l==='dao')the(DAO[i][0],DAO[i][3],'Đảo ghi trên Hình 14.1');else the(CANG[i][0],CANG[i][3],'Kiến thức mở rộng')}
+const khoatt=()=>{if(duoc('kham'))return false;Quyen.thongbao('Cô chưa mở phần thông tin này.');return true};
+function xemvung(v){dong();if(khoatt())return;const e=G.querySelector(`path[data-v="${v}"]`);if(TINH[v]){the(TINH[v][0],TINH[v][4],'Thuộc vùng Bắc Trung Bộ');e.classList.add('noi')}else if(GIAP[v]){the(GIAP[v][0],GIAP[v][5],GIAP[v][4]+' của Bắc Trung Bộ');e?.classList.add('noi')}else if(KHAC[v]){the(KHAC[v][0],KHAC[v][2],'Không tiếp giáp Bắc Trung Bộ');e?.classList.add('noi')}}
+function xemdiem(d){const l=d.replace(/\d+/,''),i=+d.match(/\d+/)[0];dong();if(khoatt())return;if(l==='ck')the('Cửa khẩu '+CK[i][0],CK[i][4],'Thuộc '+TINH[CK[i][3]][0]);else if(l==='dao')the(DAO[i][0],DAO[i][3],'Đảo ghi trên Hình 14.1');else the(CANG[i][0],CANG[i][3],'Kiến thức mở rộng')}
 G.addEventListener('click',e=>{if(dich>8)return;const d=e.target.closest('.diem'),v=e.target.closest('[data-v]');if(lam){if(chon&&v)tha(v.dataset.v);return}if(d)xemdiem(d.dataset.d);else if(v)xemvung(v.dataset.v)});
 G.addEventListener('keydown',e=>{const d=e.target.closest?.('.diem');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();xemdiem(d.dataset.d)}});
 /* ---------- lớp ---------- */
-function lopcn(){const o=lam?(lam==='a'?['giap']:['tinh']):null;G.querySelectorAll('[data-l]').forEach(e=>e.style.display=(e.dataset.l==='nl'?!lam:o?o.includes(e.dataset.l):bat[e.dataset.l])?'':'none');for(const k in bat){const i=$('l-'+k);if(i)i.checked=bat[k]}}
-$('cong').innerHTML=LOP.map(([k,t,c])=>`<label class="cong" style="--c:${c}"><i></i><span>${t}</span><input type="checkbox" role="switch" id="l-${k}"></label>`).join('');
-$('cong').onchange=e=>{bat[e.target.id.slice(2)]=e.target.checked;lopcn()};for(const[i,v]of[['bathet',true],['tathet',false]])$(i).onclick=()=>{for(const k in bat)bat[k]=v;lopcn()};
-$('kham').innerHTML=`<h2>Dải đất hẹp nối hai miền</h2><div class="sl"><b>5</b><span>tỉnh, thành phố</span><b>51,2</b><span>nghìn km² (khoảng)</span></div><p>Lãnh thổ kéo dài theo hướng bắc – nam, hẹp ngang theo hướng tây – đông. Chạm vào bản đồ hoặc danh sách để tìm hiểu.</p>
+const duoc=k=>Quyen.co('m1.'+k);
+function lopcn(){const o=lam?(lam==='a'?['giap']:['tinh']):null;G.querySelectorAll('[data-l]').forEach(e=>{const l=e.dataset.l;e.style.display=(l==='nl'?!lam&&duoc('giap')&&bat.giap:duoc(l)&&(o?o.includes(l):bat[l]))?'':'none'});$('phu').style.display=duoc('giap')?'':'none';for(const k in bat){const i=$('l-'+k);if(i){const d=duoc(k);i.checked=bat[k]&&d;i.disabled=!d;const c=i.closest('.cong');c.classList.toggle('tatq',!d);c.querySelector('small').textContent=d?'':'Cô chưa mở'}}}
+$('cong').innerHTML=LOP.map(([k,t,c])=>`<label class="cong" style="--c:${c}"><i></i><span>${t}<small></small></span><input type="checkbox" role="switch" id="l-${k}"></label>`).join('');
+$('cong').onchange=e=>{bat[e.target.id.slice(2)]=e.target.checked;lopcn()};for(const[i,v]of[['bathet',true],['tathet',false]])$(i).onclick=()=>{for(const k in bat)if(duoc(k))bat[k]=v;lopcn()};
+$('kham').innerHTML=`<div data-q="m1.kham"><h2>Dải đất hẹp nối hai miền</h2><div class="sl"><b>5</b><span>tỉnh, thành phố</span><b>51,2</b><span>nghìn km² (khoảng)</span></div><p>Lãnh thổ kéo dài theo hướng bắc – nam, hẹp ngang theo hướng tây – đông. Chạm vào bản đồ hoặc danh sách để tìm hiểu.</p>
 <h2>Các tỉnh, thành phố</h2><div class="nutds">${Object.entries(TINH).map(([k,q])=>`<button data-x="${k}" style="--c:${q[3]}"><i></i>${q[0]}</button>`).join('')}</div>
 <h2>Các phía tiếp giáp</h2><div class="nutds">${Object.entries(GIAP).map(([k,q])=>`<button data-x="${k}" style="--c:${q[3]}"><i></i><span>${q[0]}<small>${q[4]}</small></span></button>`).join('')}</div>
 <h2>Cửa khẩu</h2><div class="nutds">${CK.map((q,i)=>`<button data-c="ck${i}" style="--c:#6a4b93"><i></i><span>${q[0]}<small>${TINH[q[3]][0]}</small></span></button>`).join('')}</div>
-<h2>Đảo</h2><div class="nutds">${DAO.map((q,i)=>`<button data-c="dao${i}" style="--c:#0a8794"><i></i>${q[0]}</button>`).join('')}</div>`;
+<h2>Đảo</h2><div class="nutds">${DAO.map((q,i)=>`<button data-c="dao${i}" style="--c:#0a8794"><i></i>${q[0]}</button>`).join('')}</div></div><p class="nho chihs">Cô mở tới đâu, nội dung hiện ra tới đó. Em không cần tải lại trang.</p>`;
 $('kham').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){xemvung(b.dataset.x);bat[TINH[b.dataset.x]?'tinh':'giap']=true;lopcn();xem(TINH[b.dataset.x]?'btb':'cn',true)}else{const l=b.dataset.c.replace(/\d+/,''),q=(l==='ck'?CK:DAO)[+b.dataset.c.match(/\d+/)[0]];bat[l]=true;lopcn();toi(q[1],q[2],2.6);xemdiem(b.dataset.c)}};
 /* ---------- kéo thả ---------- */
 const BT={a:{ten:'Kéo thả tên 5 tỉnh, thành phố',hd:'Kéo tên vào đúng vị trí. Hoặc chạm tên, rồi chạm bản đồ.',o:['th','na','ht','qt','hue'],t:k=>TINH[k][0],p:k=>[TINH[k][1],TINH[k][2]]},
@@ -106,18 +108,18 @@ function kiemtra(){const b=BT[lam],sai=b.o.filter(o=>dat[o]!==o),n=b.o.length-sa
 /* ---------- thử thách ---------- */
 const kqd=p=>{const a=Bai.kq()[p];return a?.length?`Lần nộp đầu: đúng ${Bai.dem(a)}/${PHAN.find(q=>q[0]===p)[2].length}`:'Chưa làm'};
 function vethu(){for(const p of['a','b'])$('kq-'+p).textContent=kqd(p)}
-$('thu').innerHTML=`<h2>Thử thách 1: Kéo thả tên tỉnh</h2><p>Đặt tên 5 tỉnh, thành phố vào bản đồ trống. <b id="kq-a"></b></p><button class="chinh" data-bt="a">Bắt đầu kéo thả</button>
-<h2>Thử thách 2: Các phía tiếp giáp</h2><p>Đặt tên vùng, nước và biển bao quanh Bắc Trung Bộ. <b id="kq-b"></b></p><button class="chinh" data-bt="b">Bắt đầu xác định</button>
-<h2>Thử thách 3: Trả lời nhanh</h2><p id="dc" class="ket" aria-live="polite"></p><div id="tn"></div><button class="phu" id="lamlai">Làm lại phần này</button>
-<h2>Thử thách 4: Giải thích ý nghĩa vị trí</h2><p>Lên bảng chỉ trên bản đồ và trình bày: Vị trí địa lí có ý nghĩa gì với sự phát triển kinh tế – xã hội và quốc phòng của vùng?</p><textarea id="vv" aria-label="Bài làm ý nghĩa vị trí" maxlength="900" placeholder="Viết ý chính của em…"></textarea><details><summary>Xem gợi ý trả lời</summary><ul>${GOIY.map(x=>`<li>${x}</li>`).join('')}</ul></details>
-<h2>Cách tổ chức trên lớp</h2><dl><div><dt>1. Khởi động</dt><dd>Tắt hết các lớp, hỏi học sinh vùng nằm ở đâu, giáp những đâu.</dd></div><div><dt>2. Lên bảng</dt><dd>Mời lần lượt học sinh kéo thả tên tỉnh, rồi các phía tiếp giáp. Cả lớp nhận xét trước khi bấm Kiểm tra.</dd></div><div><dt>3. Giải thích</dt><dd>Học sinh bật lớp cửa khẩu, đảo, cảng biển, vừa chỉ vừa nêu ý nghĩa vị trí.</dd></div><div><dt>4. Chốt</dt><dd>Giáo viên bật từng lớp để tổng kết.</dd></div></dl>`;
+$('thu').innerHTML=`<div data-q="m1.a"><h2>Thử thách 1: Kéo thả tên tỉnh</h2><p>Đặt tên 5 tỉnh, thành phố vào bản đồ trống. <b id="kq-a"></b></p><button class="chinh" data-bt="a">Bắt đầu kéo thả</button></div>
+<div data-q="m1.b"><h2>Thử thách 2: Các phía tiếp giáp</h2><p>Đặt tên vùng, nước và biển bao quanh Bắc Trung Bộ. <b id="kq-b"></b></p><button class="chinh" data-bt="b">Bắt đầu xác định</button></div>
+<div data-q="m1.c"><h2>Thử thách 3: Trả lời nhanh</h2><p id="dc" class="ket" aria-live="polite"></p><div id="tn"></div><button class="phu" id="lamlai">Làm lại phần này</button></div>
+<div data-q="m1.v"><h2>Thử thách 4: Giải thích ý nghĩa vị trí</h2><p>Lên bảng chỉ trên bản đồ và trình bày: Vị trí địa lí có ý nghĩa gì với sự phát triển kinh tế – xã hội và quốc phòng của vùng?</p><textarea id="vv" aria-label="Bài làm ý nghĩa vị trí" maxlength="900" placeholder="Viết ý chính của em…"></textarea><div data-q="m1.gy"><details><summary>Xem gợi ý trả lời</summary><ul>${GOIY.map(x=>`<li>${x}</li>`).join('')}</ul></details></div></div>
+<div class="chigv"><h2>Cách tổ chức trên lớp</h2><dl><div><dt>1. Khởi động</dt><dd>Tắt hết các lớp, hỏi học sinh vùng nằm ở đâu, giáp những đâu.</dd></div><div><dt>2. Lên bảng</dt><dd>Mời lần lượt học sinh kéo thả tên tỉnh, rồi các phía tiếp giáp. Cả lớp nhận xét trước khi bấm Kiểm tra.</dd></div><div><dt>3. Giải thích</dt><dd>Học sinh bật lớp cửa khẩu, đảo, cảng biển, vừa chỉ vừa nêu ý nghĩa vị trí.</dd></div><div><dt>4. Chốt</dt><dd>Giáo viên bật từng lớp để tổng kết.</dd></div></dl></div>`;
 $('thu').addEventListener('click',e=>{if(e.target.dataset.bt)batdau(e.target.dataset.bt)});
 function vetn(){$('tn').innerHTML=HOI.map(([q,a],i)=>`<div class="cau" data-i="${i}"><b>${i+1}. ${q}</b>${a.map((x,k)=>`<button class="l" data-k="${k}">${'ABCD'[k]}. ${x}</button>`).join('')}<div class="r nho" aria-live="polite"></div></div>`).join('');demc()}
 const demc=()=>$('dc').textContent=`Đúng ${Bai.dem(Bai.kq().c)}/${HOI.length}`;
 $('tn').onclick=e=>{const b=e.target.closest('[data-k]'),c=b?.closest('.cau');if(!c||c.dataset.x)return;const i=+c.dataset.i,h=HOI[i],ok=+b.dataset.k===h[2];c.dataset.x=1;b.classList.add(ok?'dung':'sai');c.querySelector(`[data-k="${h[2]}"]`).classList.add('dung');c.querySelector('.r').textContent=(ok?'Đúng. ':'Chưa đúng. ')+h[3];Bai.ghi('c',i,ok);demc()};
 $('lamlai').onclick=()=>{Bai.xoa('c');vetn()};
 $('vv').value=Bai.lay('v','');$('vv').oninput=()=>{Bai.dat('v',$('vv').value);document.dispatchEvent(new Event('baidoi'))};
-vetn();vethu();Bai.veNop($('nop'));Bai.hoiTen();
+vetn();vethu();if(Bai.TU&&Quyen.gv()){Quyen.dieukhien($('nop'));document.querySelector('[data-t=nop]').textContent='Mở bài'}else Bai.veNop($('nop'));Bai.batdau();
 /* ---------- khung ---------- */
 $('tab').onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(lam)thoat();document.querySelectorAll('#tab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const i of['kham','lop','thu','nop'])$(i).hidden=i!==t;$('noi').scrollTop=0};
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -127,4 +129,5 @@ $('full').onclick=()=>{const v=!app.classList.contains('toan'),r=document.docume
 $('bang').onclick=()=>mobang(!app.classList.contains('mobang'));for(const s of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(s,()=>{if(!fsEl())toan(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')app.classList.contains('mobang')?mobang(false):toan(false)});
 const ro=new ResizeObserver(vuakhung);ro.observe(bd);lopcn();vuakhung();
+document.addEventListener('quyendoi',e=>{for(const i of e.detail.them){const k=i.slice(3);if(i.startsWith('m1.')&&k in bat)bat[k]=true}if(lam&&!duoc(lam))thoat();if(!duoc('kham'))dong();lopcn()});Quyen.batdau();
 }
