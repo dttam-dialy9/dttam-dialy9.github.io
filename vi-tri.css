@@ -16,3 +16,12 @@ header{color:var(--muc);text-shadow:none;left:0;top:0;right:0;background:#fff;pa
 
 @media(max-height:560px) and (min-width:600px){#phu{display:none}header{padding:8px 70px 8px 16px}}
 .toan.mobang #phu{right:510px}@media(max-width:860px){.toan.mobang #phu{display:none}}.toan.mobang header{right:0}
+
+/* cả nước / Bắc Trung Bộ */
+#xem{position:absolute;z-index:4;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:16px;background:#fff;box-shadow:0 6px 24px #0004}
+#xem button{border:0;border-radius:12px;background:none;padding:8px 18px;font-weight:600;min-height:44px;white-space:nowrap}#xem [aria-pressed=true]{background:var(--cam);color:#fff}
+.lam #xem,.canuoc #phu,.lam #kh .nl{display:none}
+#kh.cn .kn:not([data-l=nl]){display:none!important}#kh:not(.cn) .kn[data-l=nl]{display:none!important}
+#bd .vung.noi{stroke-width:3px!important}
+@media(max-width:860px){#phu{bottom:70px}#xem button{padding:6px 14px;font-size:15px}}
+.toan.mobang #xem{left:calc((100vw - 410px)/2)}@media(max-width:860px) and (orientation:portrait){.toan.mobang #xem{left:50%;bottom:calc(46dvh + 10px)}}
