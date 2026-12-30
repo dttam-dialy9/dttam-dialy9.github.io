@@ -34,20 +34,31 @@ const Quyen = (() => {
       + PHANQUYEN.map(([t, a], j) => `<h2>${t}</h2><div class="hang nhomq"><button class="phu" data-nhom="${j}" data-v="1">Mở cả nhóm</button><button class="phu" data-nhom="${j}" data-v="0">Khoá cả nhóm</button></div>` + a.map(([i, n]) => `<label class="cong"><span>${n}</span><input type="checkbox" role="switch" data-i="${i}"></label>`).join('')).join('')
       + `<p style="margin-top:20px"><button class="phu" data-thoat>Thoát tài khoản giáo viên</button></p>`;
     e.onchange = x => { const i = x.target.dataset.i; if (!i) return; const S = ds(); x.target.checked ? S.add(i) : S.delete(i); luu(S) };
-    e.onclick = x => { const b = x.target.closest('button'); if (!b) return; if (b.dataset.l) { dich = b.dataset.l; ve() } else if (b.dataset.het) luu(new Set(b.dataset.het === '1' ? Object.keys(TENQUYEN) : [])); else if (b.dataset.nhom) { const S = ds(); for (const [i] of PHANQUYEN[+b.dataset.nhom][1]) b.dataset.v === '1' ? S.add(i) : S.delete(i); luu(S) } else if ('thoat' in b.dataset) { Bai.dat('mk', ''); Bai.dat('bangquyen', {}); Bai.dat('quyen', []); location.reload() } };
+    e.onclick = x => { const b = x.target.closest('button'); if (!b) return; if (b.dataset.l) { dich = b.dataset.l; ve() } else if (b.dataset.het) luu(new Set(b.dataset.het === '1' ? Object.keys(TENQUYEN) : [])); else if (b.dataset.nhom) { const S = ds(); for (const [i] of PHANQUYEN[+b.dataset.nhom][1]) b.dataset.v === '1' ? S.add(i) : S.delete(i); luu(S) } else if ('thoat' in b.dataset) thoatgv() };
     e.querySelector('.themlop').onsubmit = x => { x.preventDefault(); const i = x.target.querySelector('input'), l = chuanlop(i.value); if (!l) return; dich = l; i.value = ''; ve(); tt('Lớp ' + l + ' đang theo thiết lập chung. Bật, tắt một phần để đặt riêng cho lớp này.') };
     ve(); vaogv(Bai.lay('mk', '')).then(ve).catch(x => { if (/mật khẩu/.test(x.message)) { Bai.dat('mk', ''); location.reload() } else tt('Chưa kết nối được. ' + (x.message || '')) })
   }
+  function thoatgv() { Bai.dat('mk', ''); Bai.dat('bangquyen', {}); Bai.xoahet(); location.reload() }
+  function thanh() { // thanh tài khoản đầu trang: đang là ai, nút thoát
+    const muc = document.getElementById('muc'); if (!TU || !muc) return;
+    let e = document.getElementById('tk'); if (!e) { e = document.createElement('div'); e.id = 'tk'; muc.after(e) }
+    const la = gv(), ten = Bai.lay('ten', '').trim(), lop = Bai.lay('lop', '').trim().replace(/^l[ớơ]p\s*/i, ''); e.className = la ? 'la-gv' : '';
+    if (!la && !(Bai.lay('vao', '') && ten)) { e.hidden = true; return } e.hidden = false;
+    e.innerHTML = la ? '<span><b>Giáo viên</b> · thấy toàn bộ nội dung</span><button>Thoát</button>' : `<span><b>${h(ten)}</b>${lop ? ' · Lớp ' + h(lop) : ''}</span><button>Thoát</button>`;
+    let cho = 0; const b = e.querySelector('button'), c = e.querySelector('span');
+    b.onclick = async () => { if (!cho) { cho = 1; const cu = c.innerHTML; c.textContent = la ? 'Thoát tài khoản giáo viên?' : 'Nộp bài rồi thoát khỏi máy?'; b.textContent = 'Đồng ý'; setTimeout(() => { if (cho === 1) { cho = 0; c.innerHTML = cu; b.textContent = 'Thoát' } }, 5000); return }
+      if (cho === 2) return; if (la) return thoatgv(); cho = 2; b.disabled = true; c.textContent = 'Đang gửi bài…'; if (await Bai.guinot()) { Bai.xoahet(); location.reload() } else { thanh(); thongbao('Chưa gửi được bài cho cô. Em kiểm tra mạng rồi thử lại.') } }
+  }
   function cua() { // màn hình vào bài
-    if (!TU || gv() || (Bai.lay('ten', '').trim() && Bai.lay('lop', '').trim())) return;
+    if (!TU || gv() || (Bai.lay('vao', '') && Bai.lay('ten', '').trim() && Bai.lay('lop', '').trim())) return;
     const e = document.createElement('div'); e.id = 'hoiten';
     e.innerHTML = `<div class="cuaso"><div class="doan"><button data-v="hs" aria-pressed="true">Học sinh</button><button data-v="gv" aria-pressed="false">Giáo viên</button></div>
       <form id="f-hs"><h2>Em nhập tên để vào bài</h2><p>Cô mở tới đâu, em học tới đó. Bài làm tự gửi cho cô.</p><label class="o">Họ và tên<input id="ht-ten" required maxlength="80" autocomplete="off"></label><label class="o">Lớp<input id="ht-lop" required maxlength="30" autocomplete="off" placeholder="9/1"></label><button class="chinh">Vào bài</button><p class="nho">Tên, lớp và câu trả lời của em được gửi vào bảng riêng của cô.</p></form>
       <form id="f-gv" hidden><h2>Giáo viên đăng nhập</h2><p>Thấy toàn bộ nội dung và mở từng phần cho học sinh.</p><label class="o">Mật khẩu giáo viên<input id="gv-mk" type="password" required autocomplete="current-password"></label><button class="chinh">Đăng nhập</button><p class="nho" id="gv-tb" aria-live="polite">Máy này sẽ nhớ đăng nhập. Máy dùng chung thì thoát sau khi dạy.</p></form></div>`;
-    document.body.append(e); const q = i => document.getElementById(i); q('ht-ten').value = Bai.lay('ten', ''); q('ht-ten').focus();
+    document.body.append(e); const q = i => document.getElementById(i); q('ht-ten').value = Bai.lay('ten', ''); q('ht-lop').value = Bai.lay('lop', ''); q('ht-ten').focus();
     e.querySelector('.doan').onclick = x => { const v = x.target.dataset.v; if (!v) return; e.querySelectorAll('.doan button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); q('f-hs').hidden = v !== 'hs'; q('f-gv').hidden = v !== 'gv'; q(v === 'hs' ? 'ht-ten' : 'gv-mk').focus() };
-    q('f-hs').onsubmit = x => { x.preventDefault(); const a = q('ht-ten').value.trim(), b = q('ht-lop').value.trim(); if (!a || !b) return; Bai.dat('ten', a); Bai.dat('lop', b); for (const [i, v] of [['hs-ten', a], ['hs-lop', b]]) if (q(i)) q(i).value = v; e.remove(); Bai.sua(); Bai.som(); hoi() };
+    q('f-hs').onsubmit = x => { x.preventDefault(); const a = q('ht-ten').value.trim(), b = q('ht-lop').value.trim(); if (!a || !b) return; Bai.dat('ten', a); Bai.dat('lop', b); Bai.dat('vao', 'hs'); for (const [i, v] of [['hs-ten', a], ['hs-lop', b]]) if (q(i)) q(i).value = v; e.remove(); thanh(); Bai.sua(); Bai.som(); hoi() };
     q('f-gv').onsubmit = async x => { x.preventDefault(); q('gv-tb').textContent = 'Đang kiểm tra…'; try { await vaogv(q('gv-mk').value.trim()); location.reload() } catch (r) { q('gv-tb').textContent = /mật khẩu/.test(r.message) ? 'Mật khẩu chưa đúng.' : 'Chưa kết nối được, cô thử lại.' } }
   }
-  return { co, gv, apdung, thongbao, dieukhien, cua, batdau() { apdung(); cua(); hoi(); document.addEventListener('doilop', hoi) } }
+  return { thanh, co, gv, apdung, thongbao, dieukhien, cua, batdau() { apdung(); thanh(); cua(); hoi(); document.addEventListener('doilop', () => { thanh(); hoi() }) } }
 })();

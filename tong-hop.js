@@ -39,7 +39,7 @@ let mk=Bai.lay('mk',''),luot=0;const tt=t=>$('tt').textContent=t;
 async function xoaxa(k){k=k.filter(q=>/^[a-z0-9]{8,20}\|/.test(q));if(!Bai.TU||!mk||mau||!k.length)return;luot++;try{const r=await Bai.goi({mk,xoa:k});if(!r.ok)throw 0}catch{tt('Chưa xoá được trên bảng của cô, cô thử lại.')}tai()}
 async function tai(){if(!Bai.TU||!mk||mau)return;const l=++luot;try{const r=await Bai.goi({mk});if(l!==luot||mau)return;if(!r.ok){if(/mật khẩu/.test(r.loi)){mk='';Bai.dat('mk','');$('mo').hidden=false;$('trong').hidden=true;davao=false}tt(r.loi+'.');return}
  const xa=[];for(const[k,m]of r.ds){const x=Bai.doc(m)[0][0];if(x){x.key=k;xa.push(x)}}const cu=JSON.stringify(ds);ds=[...ds.filter(x=>!x.key),...xa];if(JSON.stringify(ds)!==cu)ve();$('mo').hidden=true;Bai.dat('mk',mk);vao();tt(`Đang tự cập nhật. Có ${xa.length} học sinh, lần cuối lúc ${new Date().toLocaleTimeString('vi')}.`)}catch{if(l===luot)tt('Chưa kết nối được, trang sẽ tự thử lại.')}}
-let davao=false;function vao(){if(davao)return;davao=true;$('trong').hidden=false;$('mobai').hidden=false;Quyen.dieukhien($('dk'))}
+let davao=false;function vao(){if(davao)return;davao=true;$('trong').hidden=false;$('mobai').hidden=false;Quyen.dieukhien($('dk'));Quyen.thanh()}
 if(Bai.TU){$('tudong').hidden=false;$('trong').hidden=true;$('noiluu').textContent='Bài học sinh lưu trong bảng tính Google riêng của cô, chỉ ai có mật khẩu mới xem được ở đây.';$('mo').onsubmit=e=>{e.preventDefault();mk=$('mk').value.trim();tt('Đang mở…');tai()};tai();setInterval(()=>document.hidden||tai(),15000);document.addEventListener('visibilitychange',()=>document.hidden||tai())}else $('tay').open=true;
 ve();
 }

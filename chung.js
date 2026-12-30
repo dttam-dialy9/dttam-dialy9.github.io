@@ -39,6 +39,8 @@ const Bai = (() => {
   return {
     TU, goi, sua, gui, lay, dat, kq,
     som() { henGui(300) },
+    xoahet() { dang = true; clearTimeout(hen); dat('id', ''); dat('dau', 0); dat('gui', 0); dat('quyen', []); dat('vao', ''); for (const k of ['kq', 'ten', 'lop', ...LUAN.map(l => l[0])]) dat(k, k === 'kq' ? {} : '') },
+    async guinot() { if (!TU || !coten() || lay('mk', '') || lay('dau', 0) === lay('gui', -1) || !lay('dau', 0)) return true; try { return !!(await goi({ id: id(), ma: Bai.ma() })).ok } catch { return false } },
     batdau() { if (TU && !lay('mk', '') && lay('dau', 0) !== lay('gui', -1)) henGui(1500) },
     ghi(phan, i, dung) { const k = kq(); (k[phan] ??= [])[i] = dung ? 1 : 0; dat('kq', k); document.dispatchEvent(new Event('baidoi')) },
     xoa(phan) { const k = kq(); delete k[phan]; dat('kq', k); document.dispatchEvent(new Event('baidoi')) },
@@ -78,7 +80,7 @@ const Bai = (() => {
         let ok = false; try { await navigator.clipboard.writeText(vb); ok = true } catch { o.focus(); o.select(); try { ok = document.execCommand('copy') } catch {} }
         q('#hs-tb').textContent = ok ? 'Đã sao chép. Em mở Zalo, dán và gửi cho cô.' : 'Máy không cho sao chép tự động. Em giữ vào ô dưới, chọn tất cả rồi sao chép.'
       };
-      let cho = 0; q('#hs-xoa').onclick = x => { if (!cho) { cho = 1; x.target.textContent = 'Bấm lần nữa để xoá hết'; setTimeout(() => { cho = 0; x.target.textContent = 'Xoá bài, làm lại từ đầu' }, 4000); return } dat('id', ''); dat('dau', 0); dat('gui', 0); try { sessionStorage.removeItem('btb2-xem') } catch {} dat('quyen', []); for (const k of ['kq', 'ten', 'lop', ...LUAN.map(l => l[0])]) dat(k, k === 'kq' ? {} : ''); location.reload() };
+      let cho = 0; q('#hs-xoa').onclick = x => { if (!cho) { cho = 1; x.target.textContent = 'Bấm lần nữa để xoá hết'; setTimeout(() => { cho = 0; x.target.textContent = 'Xoá bài, làm lại từ đầu' }, 4000); return } this.xoahet(); location.reload() };
       ve(); document.addEventListener('baidoi', () => { ve(); sua() })
     }
   }

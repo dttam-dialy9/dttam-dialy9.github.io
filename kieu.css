@@ -92,3 +92,4 @@ footer{border:0;padding:8px 16px;font-size:13px}footer span{display:none}.g{font
 .cuaso{background:#fff;border-radius:20px;padding:20px 22px;width:min(410px,100%)}#hoiten .cuaso form{padding:0;width:100%}.cuaso .doan{margin-bottom:16px}
 #hoiten .cuaso .chinh{margin:6px 0 12px}#hoiten .cuaso .nho{margin:0}
 .khoa::before{border:1px dashed #a9bfbb}
+#tk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px;background:var(--nhat);font-size:15px;min-height:48px}#tk[hidden]{display:none}#tk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tk button{flex:none;border:1px solid #9db3b1;background:#fff;color:inherit;border-radius:10px;font:inherit;font-weight:600;padding:4px 16px;min-height:36px;cursor:pointer}#tk.la-gv{background:#1d7a68;color:#fff}#tk.la-gv button{color:#0d2b36;border-color:#fff}
